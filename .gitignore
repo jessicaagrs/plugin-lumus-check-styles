@@ -1,0 +1,5 @@
+node_modules/
+build/
+.claude
+COMMUNITY-DESCRIPTION.md
+documentacao-plugin-figma-inspector.md

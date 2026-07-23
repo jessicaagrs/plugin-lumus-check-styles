@@ -1,0 +1,10 @@
+{
+  "name": "Expecto Inspector Used Styles",
+  "id": "1661919693224721575",
+  "api": "1.0.0",
+  "main": "build/code.js",
+  "ui": "build/ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] }
+}
