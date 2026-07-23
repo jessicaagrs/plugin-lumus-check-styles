@@ -1,5 +1,5 @@
 # Expecto Inspector — Used Styles
-Textos para a página do plugin na Figma Community.
+
 
 ---
 
