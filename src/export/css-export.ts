@@ -59,14 +59,17 @@ export function buildCss(
 ): string {
   const used = new Set<string>();
   const prefix = options.prefix ? slugify(options.prefix) : "";
-  // Contador único para tokens sem estilo quando há prefixo (--estudio-1, --estudio-2...),
-  // compartilhado entre categorias para evitar colisões.
-  let seq = 1;
+  // Contador por categoria para tokens sem estilo quando há prefixo
+  // (--estudio-color-1, --estudio-gradient-1, --estudio-spacing-1...).
+  const seq: Record<string, number> = {};
   // Com estilo cadastrado o nome do estilo permanece (--preto-900). Sem estilo,
-  // usa prefixo sequencial se houver prefixo; senão o fallback da categoria.
+  // usa prefixo + categoria + sequência se houver prefixo; senão o fallback da categoria.
   const tokenName = (category: string, styleName: string | null, fallback: string): string => {
     if (styleName) return slugify(styleName);
-    if (prefix) return `${prefix}-${seq++}`;
+    if (prefix) {
+      seq[category] = (seq[category] ?? 0) + 1;
+      return `${prefix}-${category}-${seq[category]}`;
+    }
     return `${category}-${fallback}`;
   };
   const lines: string[] = [];

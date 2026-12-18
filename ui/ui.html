@@ -2,69 +2,120 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
+<title>Lumus</title>
 <style>/*__CSS__*/</style>
 </head>
 <body>
 <div class="app">
-  <header class="header">
+  <aside class="sidebar">
     <div class="brand">
-      <div class="brand-mark">◈</div>
+      <div class="brand-mark"><svg viewBox="0 0 128 128" width="28" height="28" aria-hidden="true">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#173F26"/>
+      <stop offset="1" stop-color="#0B1F12"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="80" cy="48" r="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#B8F27C" stop-opacity="0.75"/>
+      <stop offset="0.35" stop-color="#8EE05A" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#8EE05A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path d="M8 0H120Q128 0 128 8V92Q128 128 92 128H8Q0 128 0 120V8Q0 0 8 0Z" fill="url(#bg)"/>
+  <path d="M8 0H120Q128 0 128 8V92Q128 128 92 128H8Q0 128 0 120V8Q0 0 8 0Z" fill="url(#glow)"/>
+  <line x1="26" y1="104" x2="68" y2="60" stroke="#E9F1EA" stroke-width="7" stroke-linecap="round"/>
+  <line x1="26" y1="104" x2="38" y2="91.5" stroke="#8EE05A" stroke-width="9" stroke-linecap="round"/>
+  <path d="M80 22Q80 48 106 48Q80 48 80 74Q80 48 54 48Q80 48 80 22Z" fill="#F7FFEF"/>
+  <circle cx="80" cy="48" r="5" fill="#FFFFFF"/>
+  <path d="M106 16Q106 24 114 24Q106 24 106 32Q106 24 98 24Q106 24 106 16Z" fill="#D9F7B8"/>
+  <path d="M104 72Q104 77 109 77Q104 77 104 82Q104 77 99 77Q104 77 104 72Z" fill="#B8F27C"/>
+</svg></div>
       <div class="brand-text">
-        <h1>Expecto Inspector</h1>
-        <span>Used Styles</span>
+        <h1>Lumus</h1>
+        <span>Used Styles Inspector</span>
       </div>
     </div>
-    <div class="global-toggles">
-      <label class="toggle" title="Ignora camadas ocultas na varredura">
-        <input type="checkbox" id="opt-visible" checked />
-        <span class="track"></span>
-        <span class="toggle-label">Só visíveis</span>
-      </label>
-      <label class="toggle" title="Escaneia apenas a seleção atual">
-        <input type="checkbox" id="opt-selection" />
-        <span class="track"></span>
-        <span class="toggle-label">Seleção</span>
-      </label>
-    </div>
-  </header>
 
-  <nav class="tabs" id="tabs">
-    <button class="tab active" data-tab="colors">Cores</button>
-    <button class="tab" data-tab="gradients">Gradientes</button>
-    <button class="tab" data-tab="typography">Tipografia</button>
-    <button class="tab" data-tab="spacing">Espaçamento</button>
-    <button class="tab" data-tab="contrast">Contraste</button>
-    <button class="tab" data-tab="export">Exportar</button>
-  </nav>
+    <div class="side-section side-nav">
+      <div class="side-label">Inspecionar</div>
+      <nav class="nav" id="tabs">
+        <button class="tab active" data-tab="colors" title="Cores sólidas usadas no design">Cores</button>
+        <button class="tab" data-tab="gradients" title="Gradientes lineares, radiais e angulares">Gradientes</button>
+        <button class="tab" data-tab="typography" title="Fontes, tamanhos, pesos e entrelinhas">Tipografia</button>
+        <button class="tab" data-tab="spacing" title="Paddings, gaps e margens">Espaçamento</button>
+        <button class="tab" data-tab="contrast" title="Contraste APCA e WCAG da seleção">Contraste</button>
+        <button class="tab" data-tab="export" title="Gerar variáveis CSS">Exportar</button>
+      </nav>
+    </div>
+
+    <div class="side-section">
+      <div class="side-label">Escopo</div>
+      <div class="options">
+        <label class="toggle" title="Ignora camadas ocultas na varredura">
+          <input type="checkbox" id="opt-visible" checked />
+          <span class="track"></span>
+          <span class="toggle-label">Só visíveis</span>
+        </label>
+        <label class="toggle" title="Escaneia apenas a seleção atual">
+          <input type="checkbox" id="opt-selection" />
+          <span class="track"></span>
+          <span class="toggle-label">Só seleção</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="side-foot">
+      <div class="seg theme-seg" id="theme-toggle">
+        <button class="seg-btn" data-theme-value="light" title="Tema claro">☀ Claro</button>
+        <button class="seg-btn" data-theme-value="dark" title="Tema escuro">☾ Escuro</button>
+      </div>
+      <footer class="footer">
+        Desenvolvido por <a href="https://expectotechstudio.com" target="_blank" rel="noopener noreferrer">Jessica Aguiar</a>
+      </footer>
+    </div>
+  </aside>
 
   <main class="panels">
 
     <section class="panel active" data-panel="colors">
       <div class="panel-bar">
-        <button class="btn btn-primary" id="scan-colors">Escanear</button>
+        <h2 class="panel-title">Cores</h2>
+        <button class="btn btn-primary" id="scan-colors" title="Listar as cores da página ou da seleção">Escanear</button>
         <div class="seg" id="color-format">
-          <button class="seg-btn active" data-format="hex">HEX</button>
-          <button class="seg-btn" data-format="rgb">RGB</button>
-          <button class="seg-btn" data-format="rgba">RGBA</button>
+          <button class="seg-btn active" data-format="hex" title="Mostrar em HEX (#RRGGBB)">HEX</button>
+          <button class="seg-btn" data-format="rgb" title="Mostrar em rgb()">RGB</button>
+          <button class="seg-btn" data-format="rgba" title="Mostrar em rgba() com opacidade">RGBA</button>
         </div>
       </div>
-      <div class="panel-body" id="colors-body">
+      <div class="panel-body grid" id="colors-body">
         <div class="empty">Clique em <b>Escanear</b> para listar as cores usadas na página.</div>
       </div>
     </section>
 
     <section class="panel" data-panel="gradients">
       <div class="panel-bar">
-        <button class="btn btn-primary" id="scan-gradients">Escanear</button>
+        <h2 class="panel-title">Gradientes</h2>
+        <button class="btn" id="toggle-css-style" title="Criar um style de gradiente no Figma a partir de CSS">CSS → Style</button>
+        <button class="btn btn-primary" id="scan-gradients" title="Listar os gradientes da página ou da seleção">Escanear</button>
       </div>
-      <div class="panel-body" id="gradients-body">
+      <form class="css-style-form hidden" id="css-style-form">
+        <textarea class="input" id="css-style-input" rows="4" spellcheck="false"
+          placeholder="linear-gradient(135deg, #364B41 0%, #267D54 100%) — ou cole um bloco CSS inteiro com background-color, background-image e background-blend-mode"></textarea>
+        <div class="export-row">
+          <input class="input" type="text" id="css-style-name" value="Gradientes/Novo gradiente"
+            title="Use / para criar pastas, ex.: Brand/Gradiente principal" />
+          <button type="submit" class="btn btn-primary" title="Criar o style nos estilos locais do arquivo">Criar style</button>
+        </div>
+      </form>
+      <div class="panel-body grid" id="gradients-body">
         <div class="empty">Clique em <b>Escanear</b> para listar os gradientes usados na página.</div>
       </div>
     </section>
 
     <section class="panel" data-panel="typography">
       <div class="panel-bar">
-        <button class="btn btn-primary" id="scan-typography">Escanear</button>
+        <h2 class="panel-title">Tipografia</h2>
+        <button class="btn btn-primary" id="scan-typography" title="Listar os estilos de texto da página ou da seleção">Escanear</button>
       </div>
       <div class="panel-body" id="typography-body">
         <div class="empty">Clique em <b>Escanear</b> para listar as fontes usadas na página.</div>
@@ -73,7 +124,8 @@
 
     <section class="panel" data-panel="spacing">
       <div class="panel-bar">
-        <button class="btn btn-primary" id="scan-spacing">Escanear</button>
+        <h2 class="panel-title">Espaçamento</h2>
+        <button class="btn btn-primary" id="scan-spacing" title="Listar paddings, gaps e margens">Escanear</button>
       </div>
       <div class="panel-body" id="spacing-body">
         <div class="empty">Clique em <b>Escanear</b> para listar paddings, gaps e margens usados.</div>
@@ -82,7 +134,8 @@
 
     <section class="panel" data-panel="contrast">
       <div class="panel-bar">
-        <button class="btn btn-primary" id="check-contrast">Verificar contraste</button>
+        <h2 class="panel-title">Contraste</h2>
+        <button class="btn btn-primary" id="check-contrast" title="Selecione 1 ou 2 camadas no canvas">Verificar contraste</button>
         <span class="hint" id="selection-hint">0 camadas selecionadas</span>
       </div>
       <div class="panel-body" id="contrast-body">
@@ -94,7 +147,8 @@
     </section>
 
     <section class="panel" data-panel="export">
-      <div class="panel-body export-body">
+      <div class="panel-bar"><h2 class="panel-title">Exportar CSS</h2></div>
+      <div class="panel-body">
         <div class="export-options">
           <div class="export-group">
             <label class="check"><input type="checkbox" id="exp-colors" checked /><span></span>Cores</label>
@@ -104,18 +158,18 @@
           </div>
           <div class="export-row">
             <div class="seg" id="export-format">
-              <button class="seg-btn active" data-format="hex">HEX</button>
-              <button class="seg-btn" data-format="rgb">RGB</button>
-              <button class="seg-btn" data-format="rgba">RGBA</button>
+              <button class="seg-btn active" data-format="hex" title="Mostrar em HEX (#RRGGBB)">HEX</button>
+              <button class="seg-btn" data-format="rgb" title="Mostrar em rgb()">RGB</button>
+              <button class="seg-btn" data-format="rgba" title="Mostrar em rgba() com opacidade">RGBA</button>
             </div>
             <input class="input" type="text" id="exp-prefix" placeholder="prefixo (opcional)" />
           </div>
-          <button class="btn btn-primary btn-block" id="generate-css">Gerar CSS</button>
+          <button class="btn btn-primary btn-block" id="generate-css" title="Gerar CSS com as categorias marcadas">Gerar CSS</button>
         </div>
         <div id="export-result" class="export-result hidden">
           <div class="export-actions">
-            <button class="btn" id="copy-css">Copiar tudo</button>
-            <button class="btn" id="download-css">Baixar .css</button>
+            <button class="btn" id="copy-css" title="Copiar o CSS para a área de transferência">Copiar tudo</button>
+            <button class="btn" id="download-css" title="Baixar como arquivo .css">Baixar .css</button>
           </div>
           <pre id="css-preview"></pre>
         </div>
@@ -124,11 +178,8 @@
 
   </main>
 
-  <footer class="footer">
-    Desenvolvido por <a href="https://expectotechstudio.com" target="_blank" rel="noopener noreferrer">Jessica Aguiar</a>
-  </footer>
-
   <div class="toast" id="toast"></div>
+  <div class="tooltip" id="tooltip" role="tooltip"></div>
   <div class="resize-handle" id="resize-handle" title="Arraste para redimensionar">
     <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
       <path d="M9 1L1 9M9 5L5 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />

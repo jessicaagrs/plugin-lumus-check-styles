@@ -51,7 +51,7 @@ export async function extractTypography(options: ScanOptions): Promise<Typograph
           fontFamily: seg.fontName.family,
           fontStyle: seg.fontName.style,
           fontWeight: seg.fontWeight,
-          fontSize: seg.fontSize,
+          fontSize: Math.round(seg.fontSize * 100) / 100,
           lineHeight,
           letterSpacing,
           styleName,

@@ -1,12 +1,13 @@
 {
-  "name": "expecto-inspector-used-styles",
+  "name": "lumus",
   "version": "1.0.0",
   "description": "Figma plugin that inspects colors, gradients, typography, spacing, contrast (APCA + WCAG) and exports CSS for the current page",
   "private": true,
   "scripts": {
     "build": "node build.mjs",
     "watch": "node build.mjs --watch",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "esbuild src/utils/css-gradient.test.ts --bundle --platform=node --log-level=warning | node"
   },
   "devDependencies": {
     "@figma/plugin-typings": "^1.100.0",

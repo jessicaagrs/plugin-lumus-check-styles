@@ -6,6 +6,7 @@ import type {
   PluginMessage,
   ScanOptions,
   SpacingEntry,
+  Theme,
   TypographyEntry,
   UiMessage,
 } from "../src/types";
@@ -99,6 +100,27 @@ $("#tabs").addEventListener("click", (e) => {
   $(`[data-panel="${btn.dataset.tab}"]`).classList.add("active");
 });
 
+// ── tema claro/escuro ───────────────────────────────────────────────────
+
+function applyTheme(theme: Theme): void {
+  document.documentElement.dataset.theme = theme;
+  document
+    .querySelectorAll<HTMLButtonElement>("#theme-toggle .seg-btn")
+    .forEach((b) => b.classList.toggle("active", b.dataset.themeValue === theme));
+}
+
+// Sem preferência salva, segue o tema do Figma (classe injetada por themeColors).
+applyTheme(document.documentElement.classList.contains("figma-dark") ? "dark" : "light");
+send({ type: "get-theme" });
+
+$("#theme-toggle").addEventListener("click", (e) => {
+  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(".seg-btn");
+  if (!btn) return;
+  const theme = btn.dataset.themeValue as Theme;
+  applyTheme(theme);
+  send({ type: "set-theme", theme });
+});
+
 // ── segmented controls ───────────────────────────────────────────────────
 
 function bindSeg(containerId: string, onChange: (format: ColorFormat) => void): void {
@@ -153,6 +175,30 @@ $("#generate-css").addEventListener("click", () => {
     },
   });
 });
+// CSS → style de gradiente no Figma
+const cssForm = $<HTMLFormElement>("#css-style-form");
+const cssInput = $<HTMLTextAreaElement>("#css-style-input");
+
+function openCssForm(css = ""): void {
+  cssForm.classList.remove("hidden");
+  if (css) cssInput.value = css;
+  cssInput.focus();
+}
+
+$("#toggle-css-style").addEventListener("click", () => {
+  if (cssForm.classList.contains("hidden")) openCssForm();
+  else cssForm.classList.add("hidden");
+});
+cssForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const css = cssInput.value.trim();
+  if (!css) {
+    showToast("Cole um gradiente CSS", true);
+    return;
+  }
+  send({ type: "create-gradient-style", css, name: $<HTMLInputElement>("#css-style-name").value });
+});
+
 $("#copy-css").addEventListener("click", () => copy(lastCss));
 $("#download-css").addEventListener("click", () => downloadCss(lastCss));
 
@@ -166,6 +212,8 @@ document.addEventListener("click", (e) => {
     send({ type: "inspect-layers", nodeIds });
   } else if (action === "copy") {
     copy(el.dataset.copy ?? "");
+  } else if (action === "css-to-style") {
+    openCssForm(el.dataset.css ?? "");
   } else if (action === "apply-fill") {
     send({ type: "apply-fill", nodeId: el.dataset.nodeId ?? "", hex: el.dataset.hex ?? "" });
     showToast("Cor aplicada!");
@@ -177,7 +225,7 @@ document.addEventListener("click", (e) => {
 const inspectBtn = (nodeIds: string[]) =>
   `<button class="btn btn-icon" data-action="inspect" data-node-ids='${escapeHtml(
     JSON.stringify(nodeIds)
-  )}' title="Selecionar no canvas">◎</button>`;
+  )}' title="Selecionar no canvas (clique de novo para a próxima camada)">◎</button>`;
 
 const sourceLabel: Record<string, string> = {
   fill: "fill",
@@ -244,6 +292,11 @@ function renderGradients(data: GradientEntry[]): void {
           </div>
           <div class="card-actions">
             <button class="btn btn-icon" data-action="copy" data-copy="background: ${escapeHtml(g.css)};" title="Copiar CSS">⧉</button>
+            ${
+              g.figmaType === "GRADIENT_DIAMOND"
+                ? ""
+                : `<button class="btn btn-icon" data-action="css-to-style" data-css="${escapeHtml(g.css)}" title="Criar style no Figma com este gradiente">＋</button>`
+            }
             ${inspectBtn(g.nodeIds)}
           </div>
         </div>
@@ -477,6 +530,19 @@ window.onmessage = (event: MessageEvent) => {
         msg.count === 1 ? "1 camada selecionada" : `${msg.count} camadas selecionadas`;
       break;
     }
+    case "inspect-step":
+      if (msg.total > 1) showToast(`Camada ${msg.index + 1} de ${msg.total} · clique de novo para a próxima`);
+      break;
+    case "gradient-style-created":
+      showToast(
+        `Style "${msg.name}" criado (${msg.layers} camada${msg.layers > 1 ? "s" : ""})` +
+          (msg.skipped.length ? ` · ignorado: ${msg.skipped.join(", ")}` : "")
+      );
+      cssForm.classList.add("hidden");
+      break;
+    case "theme":
+      if (msg.theme) applyTheme(msg.theme);
+      break;
     case "progress":
       break;
     case "error": {
@@ -489,6 +555,53 @@ window.onmessage = (event: MessageEvent) => {
     }
   }
 };
+
+// ── tooltip ──────────────────────────────────────────────────────────────
+// Troca o tooltip nativo (lento, sem estilo) por um próprio: move o `title`
+// para `data-tip` no primeiro hover, então vale também para itens gerados.
+
+const tooltip = $("#tooltip");
+let tipTimer: number | undefined;
+
+function showTip(el: HTMLElement): void {
+  if (el.title) {
+    el.dataset.tip = el.title;
+    el.removeAttribute("title");
+  }
+  const text = el.dataset.tip;
+  if (!text) return;
+  clearTimeout(tipTimer);
+  tipTimer = window.setTimeout(() => {
+    tooltip.textContent = text;
+    tooltip.style.left = "0px"; // mede sem a largura espremida pela posição anterior
+    tooltip.classList.add("show");
+    const r = el.getBoundingClientRect();
+    const t = tooltip.getBoundingClientRect();
+    const left = Math.min(Math.max(r.left + r.width / 2 - t.width / 2, 6), window.innerWidth - t.width - 6);
+    const below = r.top - t.height - 8 < 6;
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${below ? r.bottom + 8 : r.top - t.height - 8}px`;
+  }, 350);
+}
+
+function hideTip(): void {
+  clearTimeout(tipTimer);
+  tooltip.classList.remove("show");
+}
+
+const tipTarget = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>("[title], [data-tip]");
+document.addEventListener("mouseover", (e) => {
+  const el = tipTarget(e);
+  if (el) showTip(el);
+  else hideTip();
+});
+document.addEventListener("focusin", (e) => {
+  const el = tipTarget(e);
+  if (el) showTip(el);
+});
+document.addEventListener("focusout", hideTip);
+document.addEventListener("mousedown", hideTip);
+document.addEventListener("scroll", hideTip, true);
 
 // ── redimensionamento da janela ──────────────────────────────────────────
 

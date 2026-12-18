@@ -6,13 +6,14 @@ import { extractSpacing } from "./extractors/spacing";
 import { checkContrast } from "./contrast/checker";
 import { buildCss } from "./export/css-export";
 import { hexToRgb } from "./utils/color-format";
+import { cssToPaints } from "./utils/css-gradient";
 
 figma.skipInvisibleInstanceChildren = true;
 
 const WINDOW_MIN = { width: 400, height: 480 };
 const WINDOW_DEFAULT = { width: 700, height: 760 };
 
-figma.showUI(__html__, WINDOW_DEFAULT);
+figma.showUI(__html__, { ...WINDOW_DEFAULT, themeColors: true });
 
 // Restaura o último tamanho escolhido pelo usuário.
 figma.clientStorage
@@ -53,6 +54,8 @@ function ensureCache(options: ScanOptions): void {
     cache.colors = cache.gradients = cache.typography = cache.spacing = null;
   }
 }
+
+const inspectCycle = { key: "", index: 0 };
 
 figma.on("selectionchange", () => {
   post({ type: "selection-changed", count: figma.currentPage.selection.length });
@@ -117,8 +120,14 @@ figma.ui.onmessage = async (msg: UiMessage) => {
           post({ type: "error", message: "As camadas não existem mais nesta página." });
           break;
         }
-        figma.currentPage.selection = nodes;
-        figma.viewport.scrollAndZoomIntoView(nodes);
+        // Cliques repetidos no mesmo resultado percorrem as camadas uma a uma.
+        const key = msg.nodeIds.join(",");
+        inspectCycle.index = inspectCycle.key === key ? (inspectCycle.index + 1) % nodes.length : 0;
+        inspectCycle.key = key;
+        const node = nodes[inspectCycle.index];
+        figma.currentPage.selection = [node];
+        figma.viewport.scrollAndZoomIntoView([node]);
+        post({ type: "inspect-step", index: inspectCycle.index, total: nodes.length });
         break;
       }
       case "resize": {
@@ -126,6 +135,23 @@ figma.ui.onmessage = async (msg: UiMessage) => {
         const height = Math.max(WINDOW_MIN.height, Math.round(msg.height));
         figma.ui.resize(width, height);
         await figma.clientStorage.setAsync("window-size", { width, height });
+        break;
+      }
+      case "create-gradient-style": {
+        const { paints, skipped } = cssToPaints(msg.css); // erros de parse viram toast
+        const style = figma.createPaintStyle();
+        style.name = msg.name.trim() || "Gradientes/Novo gradiente";
+        style.paints = paints;
+        post({ type: "gradient-style-created", name: style.name, layers: paints.length, skipped });
+        break;
+      }
+      case "get-theme": {
+        const theme = await figma.clientStorage.getAsync("theme");
+        post({ type: "theme", theme: theme === "light" || theme === "dark" ? theme : null });
+        break;
+      }
+      case "set-theme": {
+        await figma.clientStorage.setAsync("theme", msg.theme);
         break;
       }
       case "apply-fill": {

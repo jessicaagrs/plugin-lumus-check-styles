@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#173F26"/>
+      <stop offset="1" stop-color="#0B1F12"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="80" cy="48" r="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#B8F27C" stop-opacity="0.75"/>
+      <stop offset="0.35" stop-color="#8EE05A" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#8EE05A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- fundo: cantos retos, só o inferior direito arredondado (linguagem da UI) -->
+  <path d="M8 0H120Q128 0 128 8V92Q128 128 92 128H8Q0 128 0 120V8Q0 0 8 0Z" fill="url(#bg)"/>
+  <path d="M8 0H120Q128 0 128 8V92Q128 128 92 128H8Q0 128 0 120V8Q0 0 8 0Z" fill="url(#glow)"/>
+  <!-- varinha -->
+  <line x1="26" y1="104" x2="68" y2="60" stroke="#E9F1EA" stroke-width="7" stroke-linecap="round"/>
+  <line x1="26" y1="104" x2="38" y2="91.5" stroke="#8EE05A" stroke-width="9" stroke-linecap="round"/>
+  <!-- luz na ponta: brilho de 4 pontas + faíscas -->
+  <path d="M80 22Q80 48 106 48Q80 48 80 74Q80 48 54 48Q80 48 80 22Z" fill="#F7FFEF"/>
+  <circle cx="80" cy="48" r="5" fill="#FFFFFF"/>
+  <path d="M106 16Q106 24 114 24Q106 24 106 32Q106 24 98 24Q106 24 106 16Z" fill="#D9F7B8"/>
+  <path d="M104 72Q104 77 109 77Q104 77 104 82Q104 77 99 77Q104 77 104 72Z" fill="#B8F27C"/>
+</svg>

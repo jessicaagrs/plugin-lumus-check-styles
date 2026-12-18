@@ -10,11 +10,12 @@ const LABELS: Record<GradientEntry["figmaType"], GradientEntry["label"]> = {
   GRADIENT_DIAMOND: "Diamond",
 };
 
-// O Figma guarda a direção como matriz afim 2x3; o ângulo CSS (0deg = para
-// cima, sentido horário) é derivado do vetor de direção do gradiente.
+// O Figma guarda a matriz camada → gradiente; a 1ª linha aponta na direção em
+// que o gradiente avança. Ângulo CSS: 0deg = para cima, sentido horário.
+// Ex.: o padrão do Figma (topo → base) é [[0, 1, 0], [-1, 0, 1]] → 180deg.
 export function gradientAngleDeg(t: Transform): number {
   const dx = t[0][0];
-  const dy = t[1][0];
+  const dy = t[0][1];
   const rad = Math.atan2(dy, dx);
   const deg = (rad * 180) / Math.PI + 90;
   return Math.round(((deg % 360) + 360) % 360);

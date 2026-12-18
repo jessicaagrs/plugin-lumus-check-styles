@@ -106,7 +106,12 @@ export type UiMessage =
   | { type: "export-css"; options: ScanOptions; exportOptions: ExportOptions }
   | { type: "inspect-layers"; nodeIds: string[] }
   | { type: "apply-fill"; nodeId: string; hex: string }
-  | { type: "resize"; width: number; height: number };
+  | { type: "resize"; width: number; height: number }
+  | { type: "create-gradient-style"; css: string; name: string }
+  | { type: "get-theme" }
+  | { type: "set-theme"; theme: Theme };
+
+export type Theme = "light" | "dark";
 
 // Mensagens sandbox -> UI
 export type PluginMessage =
@@ -118,4 +123,7 @@ export type PluginMessage =
   | { type: "export-css-result"; css: string }
   | { type: "selection-changed"; count: number }
   | { type: "progress"; phase: string; processed: number }
-  | { type: "error"; message: string };
+  | { type: "error"; message: string }
+  | { type: "theme"; theme: Theme | null }
+  | { type: "inspect-step"; index: number; total: number }
+  | { type: "gradient-style-created"; name: string; layers: number; skipped: string[] };
